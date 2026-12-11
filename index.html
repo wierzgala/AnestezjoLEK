@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnestezjoLEK – Quiz Egzaminacyjny z Anestezjologii i Intensywnej Terapii (50 pytań)</title>
+  <meta name="description" content="Interaktywny quiz z anestezjologii i intensywnej terapii w stylu LEK – 50 pytań klinicznych A–E ze szczegółowymi wyjaśnieniami." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nagłówek -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand" id="btnHomeBrand" title="Wróć do ekranu głównego">
+        <span class="brand-icon" aria-hidden="true">🩺</span>
+        <div class="brand-text">
+          <span class="brand-title">Anestezjo<span class="brand-accent">LEK</span></span>
+          <span class="brand-subtitle">Anestezjologia i Intensywna Terapia • 50 pytań A–E</span>
+        </div>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnOpenShare" title="Udostępnij quiz kolegom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Udostępnij</span>
+        </button>
+
+        <button type="button" class="btn btn-icon" id="btnThemeToggle" aria-label="Przełącz motyw jasny/ciemny" title="Przełącz tryb ciemny / jasny">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== EKRAN STARTOWY ==================== -->
+    <section id="screenStart" class="screen active">
+      <div class="hero-card">
+        <div class="hero-header">
+          <div>
+            <span class="badge badge-primary">Baza zgodna z wytycznymi ERC • Sepsis-3 • ESAIC</span>
+            <h1>Przygotowanie do egzaminu z Anestezjologii i IT</h1>
+            <p class="hero-desc">
+              50 przekrojowych przypadków klinicznych i pytań zamkniętych jednokrotnego wyboru (A–E) w formacie <strong>Lekarskiego Egzaminu Końcowego</strong> ze szczegółowym omówieniem patofizjologii i pułapek egzaminacyjnych.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pasek postępów ogólnych (localStorage) -->
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <span class="stat-label">Przerobione pytania</span>
+            <strong class="stat-value" id="statMasteredCount">0 / 50</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Poprawne łącznie</span>
+            <strong class="stat-value stat-good" id="statCorrectRate">—</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Błędne do poprawy</span>
+            <strong class="stat-value stat-bad" id="statWrongCount">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Oznaczone flagą</span>
+            <strong class="stat-value stat-warn" id="statFlaggedCount">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Wybór trybu i ustawień -->
+        <div class="card">
+          <h2 class="card-title">1. Wybierz tryb rozwiązywania</h2>
+          <div class="mode-selector">
+            <label class="mode-option selected" id="modeCardStudy">
+              <input type="radio" name="quizMode" value="study" checked />
+              <div class="mode-header">
+                <span class="mode-emoji">📖</span>
+                <strong>Tryb Nauki</strong>
+                <span class="mode-tag">Polecany na start</span>
+              </div>
+              <p>Natychmiastowe sprawdzenie odpowiedzi po kliknięciu i pełne wyjaśnienie kliniczne pod każdym pytaniem. Bez limitu czasu.</p>
+            </label>
+
+            <label class="mode-option" id="modeCardExam">
+              <input type="radio" name="quizMode" value="exam" />
+              <div class="mode-header">
+                <span class="mode-emoji">⏱️</span>
+                <strong>Symulacja Egzaminu LEK</strong>
+                <span class="mode-tag">Próg 56%</span>
+              </div>
+              <p>Odliczanie czasu (1,2 min / pytanie – 60 min dla pełnej puli), możliwość zmiany odpowiedzi przed oddaniem arkusza i raport końcowy.</p>
+            </label>
+          </div>
+
+          <h3 class="subsection-title">Filtr puli pytań</h3>
+          <div class="filter-pills" id="poolFilterGroup">
+            <button type="button" class="filter-pill active" data-filter="all">Wszystkie z wybranych działów</button>
+            <button type="button" class="filter-pill" data-filter="unanswered">Tylko nierozwiązane</button>
+            <button type="button" class="filter-pill" data-filter="wrong">Tylko ostatnio błędne</button>
+            <button type="button" class="filter-pill" data-filter="flagged">Oznaczone flagą 🚩</button>
+          </div>
+
+          <h3 class="subsection-title">Ustawienia dodatkowe</h3>
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <input type="checkbox" id="chkShuffleQuestions" />
+              <span>Losowa kolejność pytań</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="chkShuffleOptions" />
+              <span>Losowa kolejność odpowiedzi A–E (zapobiega uczeniu się „na pamięć literek”)</span>
+            </label>
+          </div>
+
+          <div class="start-cta-box">
+            <div class="selected-counter">
+              Wybrano do sesji: <strong id="selectedCountLabel">50 pytań</strong>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="btnStartQuiz">
+              Rozpocznij quiz →
+            </button>
+          </div>
+          <p id="startValidationMsg" class="validation-msg hidden"></p>
+        </div>
+
+        <!-- Wybór działów -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">2. Działy tematyczne (I–VIII)</h2>
+            <div class="inline-links">
+              <button type="button" class="link-btn" id="btnSelectAllCats">Zaznacz wszystkie</button>
+              <span>•</span>
+              <button type="button" class="link-btn" id="btnDeselectAllCats">Odznacz</button>
+            </div>
+          </div>
+
+          <div class="categories-list" id="categoriesContainer">
+            <!-- Wypełniane dynamicznie przez app.js -->
+          </div>
+
+          <div class="card-footer-note">
+            <span>Postępy zapisują się automatycznie w tej przeglądarce.</span>
+            <button type="button" class="link-btn danger" id="btnResetStats">Wyczyść zapisane postępy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN QUIZU ==================== -->
+    <section id="screenQuiz" class="screen">
+      <!-- Pasek nawigacji sesji -->
+      <div class="quiz-header-bar card-compact">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnExitQuiz">
+          ← Zakończ / Menu
+        </button>
+
+        <div class="quiz-progress-info">
+          <span id="quizProgressText">Pytanie 1 z 50</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressBar" style="width: 2%"></div>
+          </div>
+        </div>
+
+        <div class="quiz-meta-right">
+          <div id="examTimerBadge" class="timer-badge hidden" title="Pozostały czas egzaminu">
+            ⏱️ <span id="examTimerText">60:00</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnToggleMap" title="Pokaż/ukryj siatkę wszystkich pytań">
+            Mapa pytań
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- Główna karta pytania -->
+        <div class="question-card card">
+          <div class="question-top-meta">
+            <span class="badge badge-category" id="qCategoryBadge">Dział I</span>
+            <div class="question-top-right">
+              <span class="q-id-label" id="qOriginalIdLabel">#1</span>
+              <button type="button" class="flag-btn" id="btnFlagQuestion" title="Oznacz pytanie do powtórki (klawisz F)">
+                🚩 <span id="flagBtnText">Do powtórki</span>
+              </button>
+            </div>
+          </div>
+
+          <h2 class="question-stem" id="questionStem">Treść pytania...</h2>
+
+          <div class="options-hint">
+            Wskazówka: kliknij ikonę <strong>✕</strong> (lub użyj prawego przycisku myszy), aby wykreślić odrzucane dystraktory.
+          </div>
+
+          <div class="options-list" id="optionsContainer" role="radiogroup" aria-label="Odpowiedzi A do E">
+            <!-- Opcje A-E generowane przez app.js -->
+          </div>
+
+          <!-- Panel wyjaśnienia (widoczny od razu po odpowiedzi w trybie nauki) -->
+          <div id="explanationBox" class="explanation-box hidden">
+            <div class="explanation-header" id="explanationHeader">
+              <span id="explanationStatusIcon">✅</span>
+              <strong id="explanationTitle">Poprawna odpowiedź!</strong>
+            </div>
+            <p class="explanation-body" id="explanationText"></p>
+          </div>
+
+          <!-- Dolna nawigacja -->
+          <div class="question-nav-bar">
+            <button type="button" class="btn btn-outline" id="btnPrevQuestion">
+              ← Poprzednie
+            </button>
+
+            <div class="kbd-hints" aria-hidden="true">
+              <kbd>A</kbd>–<kbd>E</kbd> wybór • <kbd>←</kbd><kbd>→</kbd> nawigacja • <kbd>F</kbd> flaga
+            </div>
+
+            <div class="nav-right-btns">
+              <button type="button" class="btn btn-primary" id="btnNextQuestion">
+                Następne →
+              </button>
+              <button type="button" class="btn btn-success hidden" id="btnFinishQuiz">
+                Podsumuj wynik ✓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boczna siatka pytań (Mapa 1..N) -->
+        <aside class="question-map-card card" id="questionMapPanel">
+          <div class="map-header">
+            <h3>Nawigacja po arkuszu</h3>
+            <span class="map-answered-count" id="mapAnsweredCount">0 / 50</span>
+          </div>
+          <div class="map-grid" id="questionMapGrid">
+            <!-- Przyciski 1..N -->
+          </div>
+          <div class="map-legend" id="mapLegendStudy">
+            <span><i class="dot dot-correct"></i> Poprawna</span>
+            <span><i class="dot dot-wrong"></i> Błędna</span>
+            <span><i class="dot dot-flag"></i> Flaga</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-block map-finish-btn" id="btnFinishFromSidebar">
+            Zakończ i zobacz raport
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN WYNIKÓW ==================== -->
+    <section id="screenResults" class="screen">
+      <div class="results-summary-card card">
+        <div class="results-hero">
+          <div class="score-ring-box">
+            <div class="score-circle" id="resultsScoreCircle">
+              <span class="score-percent" id="resultsPercent">0%</span>
+              <span class="score-fraction" id="resultsFraction">0 / 50</span>
+            </div>
+          </div>
+
+          <div class="results-verdict">
+            <span class="badge" id="resultsPassBadge">Wynik sesji</span>
+            <h2 id="resultsHeadline">Świetna robota!</h2>
+            <p id="resultsSubtext">Próg zdawalności LEK wynosi 56%.</p>
+
+            <div class="results-metrics">
+              <div>Poprawne: <strong class="stat-good" id="resCorrectNum">0</strong></div>
+              <div>Błędne: <strong class="stat-bad" id="resWrongNum">0</strong></div>
+              <div>Pominięte: <strong id="resSkippedNum">0</strong></div>
+              <div>Czas: <strong id="resTimeTaken">00:00</strong></div>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" class="btn btn-primary" id="btnRetryWrong">
+                Powtórz błędne i pominięte
+              </button>
+              <button type="button" class="btn btn-outline" id="btnCopyScore">
+                📋 Skopiuj wynik dla znajomych
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnBackToStart">
+                Wróć do ustawień
+              </button>
+            </div>
+            <p id="copyScoreFeedback" class="copy-feedback hidden">Skopiowano podsumowanie wyniku do schowka!</p>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <h3 class="subsection-title">Skuteczność według działów</h3>
+        <div class="category-breakdown" id="resultsCategoryBreakdown">
+          <!-- Paski działów -->
+        </div>
+      </div>
+
+      <!-- Przegląd odpowiedzi i wyjaśnień -->
+      <div class="card review-section-card">
+        <div class="review-header">
+          <h2>Przegląd pytań i wyjaśnień klinicznych</h2>
+          <div class="filter-pills" id="reviewFilterGroup">
+            <button type="button" class="filter-pill active" data-rfilter="all">Wszystkie</button>
+            <button type="button" class="filter-pill" data-rfilter="wrong">Błędne i pominięte</button>
+            <button type="button" class="filter-pill" data-rfilter="flagged">Oznaczone flagą 🚩</button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="review-list">
+          <!-- Pełna lista pytań z wyjaśnieniami -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL UDOSTĘPNIANIA ==================== -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card card">
+      <div class="modal-header">
+        <h2 id="shareModalTitle">Jak podzielić się quizem z kolegami z roku?</h2>
+        <button type="button" class="btn btn-icon" id="btnCloseShare" aria-label="Zamknij">✕</button>
+      </div>
+
+      <div class="share-options-body">
+        <div class="share-method">
+          <div class="share-method-badge">Sposób 1 • Najszybszy na czat grupowy (Messenger / Discord / WhatsApp)</div>
+          <h3>Wyślij pojedynczy plik HTML (działa offline bez instalacji)</h3>
+          <p>
+            W folderze projektu znajduje się samodzielny plik <code>AnestezjoLEK_Udostepnij.html</code> zawierający całą aplikację i wszystkie 50 pytań w jednym pliku. Wystarczy wysłać go znajomym – otworzą go dwuklikiem na komputerze lub telefonie!
+          </p>
+        </div>
+
+        <div class="share-method">
+          <div class="share-method-badge">Sposób 2 • Darmowy link internetowy w 15 sekund</div>
+          <h3>Opublikuj jako link WWW (Netlify Drop / GitHub Pages)</h3>
+          <p>
+            Chcesz wysłać zwykły link do kliknięcia? Wejdź na <strong>app.netlify.com/drop</strong> i przeciągnij cały folder z quizem w okno przeglądarki – od razu dostaniesz darmowy, publiczny link HTTPS dla całego roku (albo wrzuć repozytorium na <strong>GitHub Pages</strong>).
+          </p>
+          <div class="share-url-row" id="shareCurrentUrlBox">
+            <input type="text" id="shareUrlInput" readonly class="share-input" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyLink">Kopiuj adres</button>
+          </div>
+          <p id="copyLinkFeedback" class="copy-feedback hidden">Skopiowano adres do schowka!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
